@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AuraGB CRUD</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #eef2f5;
+}
+
+h2 {
+    margin-top: 20px;
+}
+
+agb-input, agb-button {
+    display: block;
+    margin: 8px auto;
+    width: 90%;
+}
+
+input, select, textarea {
+    width: 95%;
+    padding: 10px;
+    font-size: 16px;
+}
+
+button {
+    padding: 10px;
+    width: 95%;
+    background: #007bff;
+    color: white;
+    border: none;
+}
+
+table {
+    width: 95%;
+    margin: 20px auto;
+    border-collapse: collapse;
+    background: white;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>AuraGB Form</h2>
+
+<agb-input><input type="text" id="name" placeholder="Name"></agb-input>
+<agb-input><input type="date" id="date"></agb-input>
+<agb-input><input type="time" id="time"></agb-input>
+<agb-input><input type="number" id="age" placeholder="Age"></agb-input>
+
+<agb-input>
+<select id="sex">
+    <option>Male</option>
+    <option>Female</option>
+</select>
+</agb-input>
+
+<agb-input>
+<textarea id="remarks" placeholder="Remarks"></textarea>
+</agb-input>
+
+<agb-button><button onclick="addData()">Add</button></agb-button>
+<agb-button><button onclick="updateData()">Update</button></agb-button>
+<agb-button><button onclick="cancelEdit()">Cancel</button></agb-button>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Date</th>
+<th>Time</th>
+<th>Age</th>
+<th>Sex</th>
+<th>Remarks</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+<script>
+let editIndex = -1;
+
+function getData() {
+    return JSON.parse(localStorage.getItem("data") || "[]");
+}
+
+function saveData(data) {
+    localStorage.setItem("data", JSON.stringify(data));
+}
+
+function addData() {
+    let data = getData();
+
+    let obj = {
+        name: name.value,
+        date: date.value,
+        time: time.value,
+        age: age.value,
+        sex: sex.value,
+        remarks: remarks.value
+    };
+
+    data.push(obj);
+    saveData(data);
+    render();
+    clearForm();
+}
+
+function render() {
+    let data = getData();
+    tableBody.innerHTML = "";
+
+    data.forEach((item, index) => {
+        tableBody.innerHTML += `
+        <tr>
+            <td>${item.name}</td>
+            <td>${item.date}</td>
+            <td>${item.time}</td>
+            <td>${item.age}</td>
+            <td>${item.sex}</td>
+            <td>${item.remarks}</td>
+            <td>
+                <button onclick="editData(${index})">Edit</button>
+                <button onclick="deleteData(${index})">Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+function editData(index) {
+    let data = getData();
+    let item = data[index];
+
+    name.value = item.name;
+    date.value = item.date;
+    time.value = item.time;
+    age.value = item.age;
+    sex.value = item.sex;
+    remarks.value = item.remarks;
+
+    editIndex = index;
+}
+
+function updateData() {
+    if (editIndex === -1) return;
+
+    let data = getData();
+
+    data[editIndex] = {
+        name: name.value,
+        date: date.value,
+        time: time.value,
+        age: age.value,
+        sex: sex.value,
+        remarks: remarks.value
+    };
+
+    saveData(data);
+    render();
+    clearForm();
+    editIndex = -1;
+}
+
+function deleteData(index) {
+    let data = getData();
+    data.splice(index, 1);
+    saveData(data);
+    render();
+}
+
+function cancelEdit() {
+    clearForm();
+    editIndex = -1;
+}
+
+function clearForm() {
+    name.value = "";
+    date.value = "";
+    time.value = "";
+    age.value = "";
+    remarks.value = "";
+}
+
+render();
+</script>
+
+</body>
+</html>
